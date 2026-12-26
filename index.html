@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>С Новым годом, семья! 🎄</title>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&family=Pacifico&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+  :root{
+    --bg1:#0b1026; --bg2:#1a1f4d; --gold:#ffd166; --red:#e63946;
+    --green:#2a9d8f; --text:#f1faee; --muted:#a8b2d1;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:'Montserrat',sans-serif; color:var(--text);
+    background:radial-gradient(ellipse at top,var(--bg2),var(--bg1) 70%);
+    min-height:100vh; overflow-x:hidden;
+  }
+  body.locked{overflow:hidden}
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+  .snowflake{position:absolute;top:-10px;color:#fff;opacity:.85;animation:fall linear infinite;user-select:none}
+  @keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+  .garland{position:fixed;top:0;left:0;width:100%;height:60px;z-index:5;display:flex;justify-content:space-around;pointer-events:none}
+  .garland span{width:14px;height:14px;border-radius:50%;margin-top:10px;animation:blink 1.4s infinite alternate;box-shadow:0 0 12px currentColor}
+  @keyframes blink{from{opacity:.3;transform:scale(.8)}to{opacity:1;transform:scale(1.2)}}
+  .screen{position:relative;z-index:2;min-height:100vh;display:none;padding:90px 20px 60px;max-width:1100px;margin:0 auto}
+  .screen.active{display:block}
+  h1,h2{font-family:'Pacifico',cursive;font-weight:400}
+  h1{font-size:clamp(2rem,6vw,4rem);text-align:center;line-height:1.1}
+  h2{font-size:clamp(1.6rem,4vw,2.8rem);text-align:center;margin-bottom:30px;color:var(--gold)}
+  .sub{text-align:center;color:var(--muted);margin-top:15px;font-size:1.1rem}
+  .hero{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+  .hero h1{background:linear-gradient(90deg,var(--gold),#fff,var(--gold));background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 4s linear infinite}
+  @keyframes shine{to{background-position:200% center}}
+  .btn{display:inline-block;margin-top:30px;padding:16px 42px;border-radius:50px;background:linear-gradient(135deg,var(--red),#ff6b6b);color:#fff;font-weight:600;font-size:1.1rem;text-decoration:none;box-shadow:0 10px 30px rgba(230,57,70,.5);transition:transform .3s,box-shadow .3s;cursor:pointer;border:none}
+  .btn:hover{transform:translateY(-4px) scale(1.05);box-shadow:0 15px 40px rgba(230,57,70,.7)}
+  .btn.secondary{background:linear-gradient(135deg,#3a4a8a,#5a6bb8);box-shadow:0 10px 30px rgba(58,74,138,.5)}
+  .btn.small{padding:10px 22px;font-size:.95rem;margin-top:0}
+  .countdown{display:flex;gap:14px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+  .cd-item{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 18px;min-width:80px;text-align:center}
+  .cd-num{font-size:1.9rem;font-weight:700;color:var(--gold);font-family:'Pacifico',cursive}
+  .cd-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,8,25,.88);backdrop-filter:blur(6px)}
+  .modal.open{display:flex}
+  .modal-box{background:linear-gradient(160deg,#1a2048,#0e1330);border:1px solid rgba(255,209,102,.3);border-radius:28px;padding:36px 28px;max-width:900px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.6);position:relative}
+  .modal-box h2{margin-bottom:10px}
+  .modal-close{position:absolute;top:18px;right:22px;font-size:1.6rem;color:#fff;background:none;border:none;cursor:pointer;opacity:.7}
+  .modal-close:hover{opacity:1}
+  .family-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:25px}
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:28px 22px;text-align:center;backdrop-filter:blur(10px);transition:transform .35s,box-shadow .35s;cursor:pointer}
+  .card:hover{transform:translateY(-8px);box-shadow:0 20px 50px rgba(255,209,102,.25)}
+  .card .emoji{font-size:3rem;display:block;margin-bottom:10px}
+  .card h3{font-family:'Pacifico',cursive;color:var(--gold);font-size:1.4rem;margin-bottom:8px}
+  .card p{color:var(--muted);line-height:1.6;font-size:.95rem}
+  .person-header{text-align:center;margin-bottom:30px}
+  .person-header .emoji{font-size:4rem;display:block;margin-bottom:10px}
+  .person-text{background:rgba(255,255,255,.05);border-left:4px solid var(--gold);border-radius:16px;padding:28px;line-height:1.9;font-size:1.05rem;margin-bottom:30px}
+  .person-text strong{color:var(--gold)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+  .photo{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:1/1;background:linear-gradient(135deg,#2a2f5e,#1a1f4d);border:3px solid rgba(255,255,255,.15);transition:transform .35s,box-shadow .35s;cursor:pointer}
+  .photo img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+  .photo:hover{transform:scale(1.05) rotate(-2deg);box-shadow:0 15px 40px rgba(255,209,102,.4);z-index:3}
+  .photo:hover img{transform:scale(1.15)}
+  .photo .cap{position:absolute;bottom:0;left:0;right:0;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:.82rem;text-align:center;opacity:0;transition:opacity .3s}
+  .photo:hover .cap{opacity:1}
+  .balls{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:25px;max-width:720px;margin:0 auto}
+  .ball-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .ball{width:80px;height:80px;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 30% 30%,#ff6b6b,#b71c1c);box-shadow:0 8px 25px rgba(230,57,70,.5),inset -8px -8px 20px rgba(0,0,0,.3);position:relative;transition:transform .3s;display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+  .ball:hover{transform:scale(1.1) rotate(6deg)}
+  .ball::before{content:'';position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:11px;height:11px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+  .ball.opened{background:radial-gradient(circle at 30% 30%,var(--gold),#c99700)}
+  .ball-text{font-size:.82rem;color:var(--gold);text-align:center;min-height:1.2em;opacity:0;transition:opacity .3s;padding:0 6px}
+  .ball-wrap.opened .ball-text{opacity:1}
+  .traditions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin-top:10px}
+  .trad-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:26px;backdrop-filter:blur(10px);transition:transform .35s,box-shadow .35s;opacity:0;transform:translateY(30px)}
+  .trad-card.visible{opacity:1;transform:translateY(0);transition:opacity .7s,transform .7s}
+  .trad-card:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(255,209,102,.22)}
+  .trad-card .t-emoji{font-size:2.4rem;display:block;margin-bottom:12px}
+  .trad-card h3{font-family:'Pacifico',cursive;color:var(--gold);font-size:1.25rem;margin-bottom:10px}
+  .trad-card p{color:var(--muted);line-height:1.7;font-size:.95rem}
+  .music-btn{position:fixed;bottom:22px;right:22px;z-index:60;width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,var(--gold),#c99700);color:#1a1f4d;font-size:1.5rem;box-shadow:0 8px 25px rgba(255,209,102,.5);transition:transform .3s}
+  .music-btn:hover{transform:scale(1.1)}
+  .music-btn.playing{animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 12px rgba(255,209,102,.15)}}
+  .admin-btn{position:fixed;bottom:22px;left:22px;z-index:60;width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;background:rgba(255,255,255,.1);color:#fff;font-size:1.3rem;backdrop-filter:blur(6px);transition:transform .3s}
+  .admin-btn:hover{transform:scale(1.1)}
+  .admin-panel{position:fixed;inset:0;z-index:80;display:none;background:rgba(4,8,25,.95);backdrop-filter:blur(8px);overflow-y:auto;padding:30px 20px}
+  .admin-panel.open{display:block}
+  .admin-inner{max-width:900px;margin:0 auto;background:linear-gradient(160deg,#1a2048,#0e1330);border:1px solid rgba(255,255,255,.15);border-radius:24px;padding:30px}
+  .admin-inner h2{text-align:left;margin-bottom:20px}
+  .admin-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+  .tab{padding:9px 18px;border-radius:30px;border:1px solid rgba(255,255,255,.2);background:transparent;color:var(--muted);cursor:pointer;font-size:.9rem}
+  .tab.active{background:var(--gold);color:#1a1f4d;border-color:var(--gold);font-weight:600}
+  .admin-section{display:none}
+  .admin-section.active{display:block}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:6px}
+  .field input,.field textarea,.field select{width:100%;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-family:inherit;font-size:.95rem}
+  .field textarea{min-height:110px;resize:vertical}
+  .admin-list{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+  .admin-item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border-radius:12px;padding:10px 14px;font-size:.9rem}
+  .admin-item img{width:48px;height:48px;object-fit:cover;border-radius:8px}
+  .admin-item .grow{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .admin-item button{background:rgba(230,57,70,.25);border:1px solid rgba(230,57,70,.5);color:#ff9a9a;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.8rem}
+  .admin-item button:hover{background:rgba(230,57,70,.4)}
+  .admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+  .top-nav{display:flex;justify-content:center;margin-bottom:20px}
+  .sync-badge{position:fixed;top:70px;right:14px;z-index:61;font-size:.72rem;padding:5px 10px;border-radius:20px;background:rgba(255,255,255,.1);color:var(--muted);border:1px solid rgba(255,255,255,.15)}
+  .sync-badge.online{color:#3ddc97;border-color:rgba(61,220,151,.5)}
+  .upload-progress{font-size:.8rem;color:var(--gold);margin-top:6px}
+  @media(max-width:600px){
+    .screen{padding:70px 15px 40px}
+    .garland span{width:10px;height:10px}
+    .music-btn,.admin-btn{width:46px;height:46px;font-size:1.2rem}
+  }
+</style>
+</head>
+<body class="locked">
+
+<div id="snow"></div>
+<div class="garland" id="garland"></div>
+<div class="sync-badge" id="syncBadge">локально</div>
+
+<div class="screen active" id="screen-hero">
+  <div class="hero" style="min-height:calc(100vh - 150px)">
+    <h1 id="heroTitle">С Новым годом,<br>моя семья! 🎄</h1>
+    <p class="sub" id="heroSub">Сайт-подарок, сделанный с любовью 💛</p>
+    <div class="countdown" id="countdown"></div>
+    <button class="btn" id="openGifts">Открыть подарки ✨</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-menu">
+  <h2>Выбери подарок 🎁</h2>
+  <p class="sub">Для каждого — своя страница с теплом</p>
+  <div class="family-grid" id="menuGrid"></div>
+  <div style="text-align:center;margin-top:40px">
+    <button class="btn secondary small" onclick="showScreen('screen-hero');document.body.classList.add('locked')">← На главную</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-person">
+  <div class="top-nav">
+    <button class="btn secondary small" onclick="openGiftMenu()">← В главное меню</button>
+  </div>
+  <div class="person-header">
+    <span class="emoji" id="pEmoji">👩</span>
+    <h2 id="pName">Мама</h2>
+  </div>
+  <div class="person-text" id="pText"></div>
+  <h2 style="font-size:1.6rem;margin:30px 0 20px">Воспоминания 📸</h2>
+  <div class="gallery" id="pGallery"></div>
+  <h2 style="font-size:1.6rem;margin:40px 0 20px">Ёлка желаний 🎁</h2>
+  <div class="balls" id="balls"></div>
+  <div style="text-align:center;margin-top:50px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+    <button class="btn secondary small" onclick="openGiftMenu()">← В главное меню</button>
+    <button class="btn small" id="personFireworks">Салют 🎇</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-traditions">
+  <div class="top-nav">
+    <button class="btn secondary small" onclick="openGiftMenu()">← В главное меню</button>
+  </div>
+  <h2>Наши традиции 🎭</h2>
+  <p class="sub" style="margin-bottom:35px">То, что делает нас семьёй</p>
+  <div class="traditions-grid" id="traditionsGrid"></div>
+  <div style="text-align:center;margin-top:50px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+    <button class="btn secondary small" onclick="openGiftMenu()">← В главное меню</button>
+    <button class="btn small" id="tradFireworks">Салют 🎇</button>
+  </div>
+</div>
+
+<div class="modal" id="giftModal">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">✕</button>
+    <h2 style="text-align:center">Все подарки 🎁</h2>
+    <p class="sub">Нажми на карточку — откроется страница</p>
+    <div class="family-grid" id="modalFamilyGrid"></div>
+  </div>
+</div>
+
+<button class="music-btn" id="musicBtn" title="Музыка">🎵</button>
+
+<button class="admin-btn" id="adminBtn" title="Админка">🔐</button>
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-inner">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+      <h2>Админка</h2>
+      <div style="display:flex;gap:10px">
+        <button class="btn secondary small" onclick="openGiftMenu()">В главное меню</button>
+        <button class="btn secondary small" id="adminClose">Закрыть ✕</button>
+      </div>
+    </div>
+    <div id="adminLogin">
+      <div class="field">
+        <label>Пароль</label>
+        <input type="password" id="adminPass" placeholder="Введи пароль">
+      </div>
+      <button class="btn small" id="adminLoginBtn">Войти</button>
+    </div>
+    <div id="adminContent" style="display:none">
+      <div class="admin-tabs">
+        <button class="tab active" data-tab="photos">Фото</button>
+        <button class="tab" data-tab="categories">Категории</button>
+        <button class="tab" data-tab="traditions">Традиции</button>
+        <button class="tab" data-tab="texts">Тексты</button>
+        <button class="tab" data-tab="data">Для всех</button>
+      </div>
+
+      <div class="admin-section active" id="sec-photos">
+        <div class="field">
+          <label>Категория</label>
+          <select id="photoCategory"></select>
+        </div>
+        <div class="field">
+          <label>Загрузить фото (автосжатие до 1200px)</label>
+          <input type="file" id="photoFile" accept="image/*">
+        </div>
+        <div class="field">
+          <label>Подпись</label>
+          <input type="text" id="photoCaption" placeholder="Например: Рыбалка на Волге">
+        </div>
+        <button class="btn small" id="addPhotoBtn">Загрузить фото</button>
+        <div class="upload-progress" id="uploadProgress"></div>
+        <div class="admin-list" id="photoList"></div>
+      </div>
+
+      <div class="admin-section" id="sec-categories">
+        <div class="field"><label>ID</label><input type="text" id="catId" placeholder="mama"></div>
+        <div class="field"><label>Название</label><input type="text" id="catName" placeholder="Мама"></div>
+        <div class="field"><label>Эмодзи</label><input type="text" id="catEmoji" placeholder="👩" maxlength="4"></div>
+        <div class="field"><label>Текст</label><textarea id="catText"></textarea></div>
+        <button class="btn small" id="addCatBtn">Добавить / обновить</button>
+        <div class="admin-list" id="catList"></div>
+      </div>
+
+      <div class="admin-section" id="sec-traditions">
+        <div class="field"><label>Эмодзи</label><input type="text" id="tradEmoji" placeholder="🎬" maxlength="4"></div>
+        <div class="field"><label>Заголовок</label><input type="text" id="tradTitle" placeholder="Кино и театр на каникулах"></div>
+        <div class="field"><label>Описание</label><textarea id="tradDesc"></textarea></div>
+        <button class="btn small" id="addTradBtn">Добавить / обновить</button>
+        <div class="admin-list" id="tradList"></div>
+      </div>
+
+      <div class="admin-section" id="sec-texts">
+        <div class="field"><label>Заголовок на главной</label><input type="text" id="heroTitleInput"></div>
+        <div class="field"><label>Подзаголовок на главной</label><input type="text" id="heroSubInput"></div>
+        <button class="btn small" id="saveTextsBtn">Сохранить</button>
+      </div>
+
+      <div class="admin-section" id="sec-data">
+        <p class="hint" style="margin-bottom:14px">
+          1. Настрой всё в админке.<br>
+          2. Нажми <b>«Скачать data.json»</b>.<br>
+          3. Положи скачанный <code>data.json</code> рядом с <code>index.html</code> и залей на хостинг.<br>
+          4. Готово — все увидят твои фото и тексты.
+        </p>
+        <div class="admin-actions">
+          <button class="btn small" id="exportBtn">Скачать data.json</button>
+          <button class="btn small secondary" id="resetBtn">Сбросить</button>
+        </div>
+        <div class="field" style="margin-top:20px"><label>Или вставь data.json сюда (импорт)</label><textarea id="importArea"></textarea></div>
+        <button class="btn small" id="importBtn">Импортировать</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== ДАННЫЕ ПО УМОЛЧАНИЮ ========== */
+const DEFAULT_DATA = {
+  heroTitle: "С Новым годом, моя семья! 🎄",
+  heroSub: "Сайт-подарок, сделанный с любовью 💛",
+  categories: [
+    {
+      id: "mama", name: "Мама", emoji: "👩",
+      text: "Заботливая и мудрая. Всегда поддержит в новых начинаниях и поможет в трудную минуту. Для меня она — лучший заместитель начальника отдела кадров и самый умный человек на свете. Спасибо, что ты рядом 💛",
+      photos: [],
+      balls: ["Пусть сбудутся все мечты! 🌟","Здоровья и счастья! 💚","Улыбок каждый день! 😊","Тёплых моментов! 🔥"]
+    },
+    {
+      id: "papa", name: "Папа", emoji: "👨",
+      text: "Серьёзный, но всегда с улыбкой. Часто шутит и искренне радуется моим успехам. Военный — сильный и мужественный. Я горжусь, что у меня такой папа. И да, та рыбалка на Волге, где мы ничего не поймали и обгорели, — был отличный день 🎣",
+      photos: [],
+      balls: ["Отличной рыбалки! 🎣","Удачи во всём! 🍀","Силы и мужества! 💪","Мирного неба! 🕊️"]
+    },
+    {
+      id: "sestra", name: "Сестра", emoji: "👧",
+      text: "14 лет, художница. Мы почти всё время вместе — столько общих моментов, что и не перечесть. Спасибо, что ты есть, родная 🎨",
+      photos: [],
+      balls: ["Творческих успехов! 🎨","Вдохновения! ✨","Больше совместных прогулок! 🌆","Волшебства и чудес! ✨"]
+    },
+    {
+      id: "obschee", name: "Общее", emoji: "🏡",
+      text: "Спасибо, что вы есть. Вы — моя опора, моя радость и моё вдохновение. Пусть этот год принесёт вам столько же тепла, сколько вы дарите мне каждый день. Пусть сбудутся все мечты — и большие, и маленькие. А мы продолжим нашу традицию: кино, театр и вечерние прогулки по Москве.",
+      photos: [],
+      balls: ["Больше семейных прогулок! 🌆","Тёплых вечеров! 🔥","Новых традиций! 🎭","Пусть сбудутся все мечты! 🌟"]
+    }
+  ],
+  traditions: [
+    {emoji:"🎬", title:"Кино и театр на каникулах", desc:"Зимние каникулы — это всегда поход в кино или театр. Уже стало нашей традицией, без которой Новый год не тот."},
+    {emoji:"🌆", title:"Вечерние прогулки по Москве", desc:"Октябрь 2026-го — часто гуляли по Москве. Особенно красиво вечером, когда город светится огнями."},
+    {emoji:"🎄", title:"Новый год вместе", desc:"Всегда весело отмечаем Новый год большой семьёй. Тепло, шумно, с необычными подарками друг другу."},
+    {emoji:"🎁", title:"Необычные подарки на день рождения", desc:"Всегда очень тепло празднуем дни рождения и дарим друг другу что-то необычное."},
+    {emoji:"🏡", title:"Лето у бабушек", desc:"Сосновка у бабушки Наташи и Тамбов у бабушки Тани — всегда очень тёплое и душевное время."},
+    {emoji:"🌊", title:"Поездки в Сочи", desc:"Много раз были в Сочи — море, солнце и отличное время вместе."}
+  ]
+};
+
+const STORAGE_KEY = "newyear_data_v1";
+const ADMIN_PASSWORD = "newyear2026";
+const NEW_YEAR_DATE = new Date(new Date().getFullYear() + 1, 0, 1, 0, 0, 0);
+
+let DATA = loadData();
+let isAdminOpen = false;
+let localChangedAt = 0;
+const syncBadge = document.getElementById('syncBadge');
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+async function tryLoadExternalData(force=false){
+  try{
+    if(!force && (isAdminOpen || Date.now() - localChangedAt < 60000)) return;
+    const res = await fetch('data.json?t=' + Date.now());
+    if(res.ok){
+      const json = await res.json();
+      if(json && json.categories){
+        const localRaw = localStorage.getItem(STORAGE_KEY);
+        if(localRaw && !force) return;
+        DATA = json;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA));
+        renderAll();
+        syncBadge.textContent = 'общие данные';
+        syncBadge.classList.add('online');
+      }
+    }
+  }catch(e){}
+}
+
+function saveData(){
+  localChangedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA));
+}
+
+/* ========== СНЕГ / ГИРЛЯНДА ========== */
+(function initSnow(){
+  const snow = document.getElementById('snow');
+  for(let i=0;i<70;i++){
+    const f = document.createElement('div');
+    f.className='snowflake';
+    f.textContent = ['❄','❅','❆','•'][Math.floor(Math.random()*4)];
+    f.style.left = Math.random()*100+'%';
+    f.style.fontSize = (Math.random()*14+8)+'px';
+    f.style.animationDuration = (Math.random()*8+6)+'s';
+    f.style.animationDelay = Math.random()*8+'s';
+    f.style.opacity = Math.random()*0.6+0.3;
+    snow.appendChild(f);
+  }
+  const garland = document.getElementById('garland');
+  const colors = ['#ffd166','#e63946','#2a9d8f','#f1faee','#ff6b6b','#3ddc97'];
+  for(let i=0;i<25;i++){
+    const s = document.createElement('span');
+    s.style.color = colors[i%colors.length];
+    s.style.background = colors[i%colors.length];
+    s.style.animationDelay = (i*0.1)+'s';
+    garland.appendChild(s);
+  }
+})();
+
+/* ========== COUNTDOWN ========== */
+function updateCountdown(){
+  const el = document.getElementById('countdown');
+  if(!el) return;
+  const now = new Date();
+  let diff = NEW_YEAR_DATE - now;
+  if(diff < 0) diff = 0;
+  const d = Math.floor(diff/86400000);
+  const h = Math.floor(diff%86400000/3600000);
+  const m = Math.floor(diff%3600000/60000);
+  const s = Math.floor(diff%60000/1000);
+  el.innerHTML = `
+    <div class="cd-item"><div class="cd-num">${d}</div><div class="cd-label">дней</div></div>
+    <div class="cd-item"><div class="cd-num">${h}</div><div class="cd-label">часов</div></div>
+    <div class="cd-item"><div class="cd-num">${m}</div><div class="cd-label">минут</div></div>
+    <div class="cd-item"><div class="cd-num">${s}</div><div class="cd-label">секунд</div></div>
+  `;
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+/* ========== ЭКРАНЫ ========== */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='screen-hero') document.body.classList.add('locked');
+  else document.body.classList.remove('locked');
+}
+window.showScreen = showScreen;
+
+function openGiftMenu(){
+  renderFamilyGrid(document.getElementById('modalFamilyGrid'));
+  document.getElementById('giftModal').classList.add('open');
+  document.body.classList.remove('locked');
+}
+window.openGiftMenu = openGiftMenu;
+
+/* ========== ГЛАВНАЯ ========== */
+function renderHero(){
+  document.getElementById('heroTitle').innerHTML = DATA.heroTitle.replace(/\n/g,'<br>');
+  document.getElementById('heroSub').textContent = DATA.heroSub;
+}
+
+/* ========== МЕНЮ ПОДАРКОВ ========== */
+function renderFamilyGrid(container){
+  container.innerHTML = '';
+  DATA.categories.forEach(cat=>{
+    const card = document.createElement('div');
+    card.className='card';
+    card.innerHTML = `
+      <span class="emoji">${cat.emoji}</span>
+      <h3>${cat.name}</h3>
+      <p>${cat.text.slice(0,110)}${cat.text.length>110?'…':''}</p>
+    `;
+    card.addEventListener('click',()=>{
+      document.getElementById('giftModal').classList.remove('open');
+      openPerson(cat.id);
+    });
+    container.appendChild(card);
+  });
+
+  const tradCard = document.createElement('div');
+  tradCard.className='card';
+  tradCard.innerHTML = `
+    <span class="emoji">🎭</span>
+    <h3>Наши традиции</h3>
+    <p>Кино и театр, вечерние прогулки, Новый год вместе и лето у бабушек — то, что делает нас семьёй.</p>
+  `;
+  tradCard.addEventListener('click',()=>{
+    document.getElementById('giftModal').classList.remove('open');
+    openTraditions();
+  });
+  container.appendChild(tradCard);
+}
+
+/* ========== СТРАНИЦА ЧЕЛОВЕКА ========== */
+let currentCatId = null;
+function openPerson(id){
+  const cat = DATA.categories.find(c=>c.id===id);
+  if(!cat) return;
+  currentCatId = id;
+  document.getElementById('pEmoji').textContent = cat.emoji;
+  document.getElementById('pName').textContent = cat.name;
+  document.getElementById('pText').innerHTML = cat.text.replace(/\n/g,'<br>');
+
+  const gal = document.getElementById('pGallery');
+  gal.innerHTML = '';
+  (cat.photos||[]).forEach(ph=>{
+    const div = document.createElement('div');
+    div.className='photo';
+    div.innerHTML = `<img src="${ph.url}" alt="${ph.caption||''}" onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(135deg,#3a4a8a,#1a1f4d)'"><div class="cap">${ph.caption||''}</div>`;
+    gal.appendChild(div);
+  });
+
+  const balls = document.getElementById('balls');
+  balls.innerHTML = '';
+  (cat.balls||[]).forEach(txt=>{
+    const wrap = document.createElement('div');
+    wrap.className='ball-wrap';
+    const ball = document.createElement('div');
+    ball.className='ball';
+    ball.textContent='🎁';
+    const label = document.createElement('div');
+    label.className='ball-text';
+    label.textContent = txt;
+    ball.addEventListener('click',()=>{
+      wrap.classList.toggle('opened');
+      ball.textContent = wrap.classList.contains('opened') ? '✨' : '🎁';
+    });
+    wrap.appendChild(ball);
+    wrap.appendChild(label);
+    balls.appendChild(wrap);
+  });
+
+  showScreen('screen-person');
+}
+window.openPerson = openPerson;
+
+/* ========== ТРАДИЦИИ ========== */
+function openTraditions(){
+  const grid = document.getElementById('traditionsGrid');
+  grid.innerHTML = '';
+  (DATA.traditions||[]).forEach(tr=>{
+    const card = document.createElement('div');
+    card.className='trad-card';
+    card.innerHTML = `
+      <span class="t-emoji">${tr.emoji}</span>
+      <h3>${tr.title}</h3>
+      <p>${tr.desc}</p>
+    `;
+    grid.appendChild(card);
+  });
+  showScreen('screen-traditions');
+  requestAnimationFrame(()=>{
+    const obs = new IntersectionObserver(entries=>{
+      entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+    },{threshold:0.1});
+    grid.querySelectorAll('.trad-card').forEach(el=>obs.observe(el));
+  });
+}
+window.openTraditions = openTraditions;
+
+/* ========== МОДАЛКА ========== */
+const modal = document.getElementById('giftModal');
+document.getElementById('openGifts').addEventListener('click',()=>{ openGiftMenu(); });
+document.getElementById('modalClose').addEventListener('click',()=>{
+  modal.classList.remove('open');
+  if(document.getElementById('screen-hero').classList.contains('active')) document.body.classList.add('locked');
+});
+modal.addEventListener('click',e=>{
+  if(e.target===modal){
+    modal.classList.remove('open');
+    if(document.getElementById('screen-hero').classList.contains('active')) document.body.classList.add('locked');
+  }
+});
+
+/* ========== САЛЮТ ========== */
+document.getElementById('personFireworks').addEventListener('click',()=>{
+  confetti({particleCount:150,spread:100,origin:{y:.6}});
+});
+document.getElementById('tradFireworks').addEventListener('click',()=>{
+  confetti({particleCount:150,spread:100,origin:{y:.6}});
+});
+
+/* ========== ВСТРОЕННАЯ МУЗЫКА ========== */
+let audioCtx = null, musicNodes = [], musicPlaying = false, musicScheduler = null;
+function noteFreq(n){ return 440 * Math.pow(2, n/12); }
+function playTone(freq, start, dur, type='sine', gainVal=0.08){
+  const ctx = audioCtx;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, start);
+  gain.gain.linearRampToValueAtTime(gainVal, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(start);
+  osc.stop(start + dur + 0.05);
+  musicNodes.push(osc, gain);
+}
+const MELODY = [
+  [12,1],[7,1],[4,1],[7,1],
+  [12,1],[9,1],[7,1],[4,1],
+  [5,1],[9,1],[12,1],[9,1],
+  [7,2],[4,2]
+];
+const BEAT = 0.42;
+function scheduleMusicLoop(){
+  if(!audioCtx) return;
+  const now = audioCtx.currentTime + 0.1;
+  let t = now;
+  const cycleStart = t;
+  MELODY.forEach(([semi, dur])=>{
+    const freq = noteFreq(semi);
+    playTone(freq, t, dur*BEAT*1.6, 'sine', 0.07);
+    playTone(freq/2, t, dur*BEAT*1.8, 'triangle', 0.025);
+    t += dur*BEAT;
+  });
+  const totalLen = (t - cycleStart) * 1000;
+  musicScheduler = setTimeout(()=>{ if(musicPlaying) scheduleMusicLoop(); }, totalLen);
+}
+function startMusic(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  musicPlaying = true;
+  scheduleMusicLoop();
+}
+function stopMusic(){
+  musicPlaying = false;
+  if(musicScheduler){ clearTimeout(musicScheduler); musicScheduler = null; }
+  musicNodes.forEach(n=>{ try{ n.stop && n.stop(); n.disconnect && n.disconnect(); }catch(e){} });
+  musicNodes = [];
+}
+const musicBtn = document.getElementById('musicBtn');
+musicBtn.addEventListener('click',()=>{
+  if(!musicPlaying){
+    startMusic();
+    musicBtn.textContent = '🔇';
+    musicBtn.classList.add('playing');
+  }else{
+    stopMusic();
+    musicBtn.textContent = '🎵';
+    musicBtn.classList.remove('playing');
+  }
+});
+
+/* ========== СЖАТИЕ ФОТО ========== */
+function compressImage(file, maxWidth=1200, quality=0.8){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const img = new Image();
+      img.onload = ()=>{
+        let w = img.width, h = img.height;
+        if(w > maxWidth){ h = h * (maxWidth / w); w = maxWidth; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ========== АДМИНКА ========== */
+const adminPanel = document.getElementById('adminPanel');
+const adminLogin = document.getElementById('adminLogin');
+const adminContent = document.getElementById('adminContent');
+
+document.getElementById('adminBtn').addEventListener('click',()=>{
+  isAdminOpen = true;
+  adminPanel.classList.add('open');
+});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey && e.shiftKey && e.key.toLowerCase()==='a'){
+    e.preventDefault();
+    isAdminOpen = true;
+    adminPanel.classList.add('open');
+  }
+});
+document.getElementById('adminClose').addEventListener('click',()=>{
+  isAdminOpen = false;
+  adminPanel.classList.remove('open');
+});
+document.getElementById('adminLoginBtn').addEventListener('click',()=>{
+  const pass = document.getElementById('adminPass').value;
+  if(pass === ADMIN_PASSWORD){
+    adminLogin.style.display='none';
+    adminContent.style.display='block';
+    renderAdmin();
+  }else{
+    alert('Неверный пароль');
+  }
+});
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('sec-'+tab.dataset.tab).classList.add('active');
+  });
+});
+
+function fillCategorySelect(){
+  const sel = document.getElementById('photoCategory');
+  sel.innerHTML = '';
+  DATA.categories.forEach(c=>{
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.name;
+    sel.appendChild(opt);
+  });
+}
+
+function renderAdmin(){
+  fillCategorySelect();
+  renderPhotoList();
+  renderCatList();
+  renderTradList();
+  document.getElementById('heroTitleInput').value = DATA.heroTitle;
+  document.getElementById('heroSubInput').value = DATA.heroSub;
+}
+
+function renderPhotoList(){
+  const sel = document.getElementById('photoCategory');
+  const catId = sel.value;
+  const cat = DATA.categories.find(c=>c.id===catId);
+  const list = document.getElementById('photoList');
+  list.innerHTML = '';
+  if(!cat) return;
+  (cat.photos||[]).forEach((ph,idx)=>{
+    const item = document.createElement('div');
+    item.className='admin-item';
+    item.innerHTML = `
+      <img src="${ph.url}" alt="">
+      <div class="grow">${ph.caption||'Без подписи'}</div>
+      <button data-idx="${idx}">Удалить</button>
+    `;
+    item.querySelector('button').addEventListener('click',()=>{
+      cat.photos.splice(idx,1);
+      saveData();
+      renderPhotoList();
+      if(currentCatId===catId && document.getElementById('screen-person').classList.contains('active')) openPerson(catId);
+    });
+    list.appendChild(item);
+  });
+}
+
+let pendingPhotoDataUrl = null;
+
+document.getElementById('photoFile').addEventListener('change', async e=>{
+  const file = e.target.files[0];
+  const prog = document.getElementById('uploadProgress');
+  if(!file){
+    pendingPhotoDataUrl = null;
+    prog.textContent = '';
+    return;
+  }
+  prog.textContent = 'Сжимаю фото...';
+  try{
+    pendingPhotoDataUrl = await compressImage(file, 1200, 0.8);
+    prog.textContent = 'Фото готово (' + Math.round(pendingPhotoDataUrl.length/1024) + ' КБ) — жми «Загрузить фото»';
+  }catch(err){
+    console.error('compress error', err);
+    prog.textContent = 'Ошибка обработки фото';
+    pendingPhotoDataUrl = null;
+  }
+});
+
+document.getElementById('photoCategory').addEventListener('change', ()=>{
+  pendingPhotoDataUrl = null;
+  document.getElementById('photoFile').value = '';
+  document.getElementById('uploadProgress').textContent = '';
+  renderPhotoList();
+});
+
+document.getElementById('addPhotoBtn').addEventListener('click', ()=>{
+  const catId = document.getElementById('photoCategory').value;
+  const cat = DATA.categories.find(c=>c.id===catId);
+  const prog = document.getElementById('uploadProgress');
+
+  if(!cat){
+    prog.textContent = '❌ Категория не найдена';
+    return;
+  }
+  const caption = document.getElementById('photoCaption').value.trim();
+  if(!pendingPhotoDataUrl){
+    prog.textContent = '❌ Сначала выбери файл фото';
+    return;
+  }
+
+  cat.photos = cat.photos || [];
+  cat.photos.push({url: pendingPhotoDataUrl, caption});
+  saveData();
+
+  pendingPhotoDataUrl = null;
+  document.getElementById('photoCaption').value = '';
+  document.getElementById('photoFile').value = '';
+
+  prog.textContent = '✅ Фото добавлено в «' + cat.name + '»!';
+  prog.style.color = '#3ddc97';
+
+  renderPhotoList();
+
+  if(currentCatId === catId && document.getElementById('screen-person').classList.contains('active')){
+    openPerson(catId);
+  }
+
+  setTimeout(()=>{ prog.style.color = ''; }, 3000);
+});
+
+function renderCatList(){
+  const list = document.getElementById('catList');
+  list.innerHTML = '';
+  DATA.categories.forEach((c,idx)=>{
+    const item = document.createElement('div');
+    item.className='admin-item';
+    item.innerHTML = `
+      <div class="grow">${c.emoji} <b>${c.name}</b> <span style="color:#a8b2d1">(${c.id})</span></div>
+      <button data-idx="${idx}">Удалить</button>
+    `;
+    item.querySelector('button').addEventListener('click',()=>{
+      if(confirm('Удалить категорию «'+c.name+'»?')){
+        DATA.categories.splice(idx,1);
+        saveData();
+        renderCatList();
+        fillCategorySelect();
+        renderFamilyGrid(document.getElementById('modalFamilyGrid'));
+      }
+    });
+    list.appendChild(item);
+  });
+}
+
+document.getElementById('addCatBtn').addEventListener('click',()=>{
+  const id = document.getElementById('catId').value.trim();
+  const name = document.getElementById('catName').value.trim();
+  const emoji = document.getElementById('catEmoji').value.trim() || '🎁';
+  const text = document.getElementById('catText').value.trim();
+  if(!id || !name || !text){ alert('Заполни ID, название и текст'); return; }
+  let cat = DATA.categories.find(c=>c.id===id);
+  if(cat){ cat.name=name; cat.emoji=emoji; cat.text=text; }
+  else{ DATA.categories.push({id,name,emoji,text,photos:[],balls:["Пусть сбудутся все мечты! 🌟"]}); }
+  saveData();
+  renderCatList();
+  fillCategorySelect();
+  document.getElementById('catId').value='';
+  document.getElementById('catName').value='';
+  document.getElementById('catEmoji').value='';
+  document.getElementById('catText').value='';
+});
+
+function renderTradList(){
+  const list = document.getElementById('tradList');
+  list.innerHTML = '';
+  (DATA.traditions||[]).forEach((tr,idx)=>{
+    const item = document.createElement('div');
+    item.className='admin-item';
+    item.innerHTML = `
+      <div class="grow">${tr.emoji} <b>${tr.title}</b></div>
+      <button data-idx="${idx}">Удалить</button>
+    `;
+    item.querySelector('button').addEventListener('click',()=>{
+      if(confirm('Удалить традицию «'+tr.title+'»?')){
+        DATA.traditions.splice(idx,1);
+        saveData();
+        renderTradList();
+      }
+    });
+    list.appendChild(item);
+  });
+}
+
+document.getElementById('addTradBtn').addEventListener('click',()=>{
+  const emoji = document.getElementById('tradEmoji').value.trim() || '🎄';
+  const title = document.getElementById('tradTitle').value.trim();
+  const desc = document.getElementById('tradDesc').value.trim();
+  if(!title || !desc){ alert('Заполни заголовок и описание'); return; }
+  DATA.traditions = DATA.traditions || [];
+  const existing = DATA.traditions.find(t=>t.title===title);
+  if(existing){ existing.emoji=emoji; existing.desc=desc; }
+  else{ DATA.traditions.push({emoji,title,desc}); }
+  saveData();
+  renderTradList();
+  document.getElementById('tradEmoji').value='';
+  document.getElementById('tradTitle').value='';
+  document.getElementById('tradDesc').value='';
+});
+
+document.getElementById('saveTextsBtn').addEventListener('click',()=>{
+  DATA.heroTitle = document.getElementById('heroTitleInput').value;
+  DATA.heroSub = document.getElementById('heroSubInput').value;
+  saveData();
+  renderHero();
+  alert('Сохранено');
+});
+
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  const blob = new Blob([JSON.stringify(DATA,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'data.json';
+  a.click();
+});
+
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(confirm('Сбросить все данные к исходным?')){
+    localStorage.removeItem(STORAGE_KEY);
+    DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    saveData();
+    renderAll();
+    renderAdmin();
+    alert('Сброшено');
+  }
+});
+
+document.getElementById('importBtn').addEventListener('click',()=>{
+  try{
+    const obj = JSON.parse(document.getElementById('importArea').value);
+    DATA = obj;
+    saveData();
+    renderAll();
+    renderAdmin();
+    alert('Импортировано');
+  }catch(e){ alert('Ошибка JSON: '+e.message); }
+});
+
+/* ========== РЕНДЕР ВСЕГО ========== */
+function renderAll(){
+  renderHero();
+  renderFamilyGrid(document.getElementById('modalFamilyGrid'));
+  if(currentCatId && document.getElementById('screen-person').classList.contains('active')) openPerson(currentCatId);
+  if(document.getElementById('screen-traditions').classList.contains('active')) openTraditions();
+}
+
+/* ========== СТАРТ ========== */
+renderHero();
+renderFamilyGrid(document.getElementById('modalFamilyGrid'));
+tryLoadExternalData();
+</script>
+</body>
+</html>
