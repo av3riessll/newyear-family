@@ -216,15 +216,23 @@
           <label>Категория</label>
           <select id="photoCategory"></select>
         </div>
+
         <div class="field">
-          <label>Загрузить фото (автосжатие до 1200px)</label>
+          <label>Ссылка на фото (например: photos/papa3.jpg)</label>
+          <input type="text" id="photoUrl" placeholder="photos/papa3.jpg или https://...">
+        </div>
+
+        <div class="field">
+          <label>Или загрузить файл с компьютера (сохранится как base64)</label>
           <input type="file" id="photoFile" accept="image/*">
         </div>
+
         <div class="field">
           <label>Подпись</label>
           <input type="text" id="photoCaption" placeholder="Например: Рыбалка на Волге">
         </div>
-        <button class="btn small" id="addPhotoBtn">Загрузить фото</button>
+
+        <button class="btn small" id="addPhotoBtn">Добавить фото</button>
         <div class="upload-progress" id="uploadProgress"></div>
         <div class="admin-list" id="photoList"></div>
       </div>
@@ -329,6 +337,7 @@ function loadData(){
 }
 
 async function tryLoadExternalData(force=false){
+  if(location.protocol === 'file:') return;
   try{
     if(!force && (isAdminOpen || Date.now() - localChangedAt < 60000)) return;
     const res = await fetch('data.json?t=' + Date.now());
@@ -727,7 +736,7 @@ document.getElementById('photoFile').addEventListener('change', async e=>{
   prog.textContent = 'Сжимаю фото...';
   try{
     pendingPhotoDataUrl = await compressImage(file, 1200, 0.8);
-    prog.textContent = 'Фото готово (' + Math.round(pendingPhotoDataUrl.length/1024) + ' КБ) — жми «Загрузить фото»';
+    prog.textContent = 'Файл готов (' + Math.round(pendingPhotoDataUrl.length/1024) + ' КБ) — жми «Добавить фото»';
   }catch(err){
     console.error('compress error', err);
     prog.textContent = 'Ошибка обработки фото';
@@ -736,8 +745,6 @@ document.getElementById('photoFile').addEventListener('change', async e=>{
 });
 
 document.getElementById('photoCategory').addEventListener('change', ()=>{
-  pendingPhotoDataUrl = null;
-  document.getElementById('photoFile').value = '';
   document.getElementById('uploadProgress').textContent = '';
   renderPhotoList();
 });
@@ -751,29 +758,47 @@ document.getElementById('addPhotoBtn').addEventListener('click', ()=>{
     prog.textContent = '❌ Категория не найдена';
     return;
   }
+
+  const urlInput = document.getElementById('photoUrl').value.trim();
   const caption = document.getElementById('photoCaption').value.trim();
-  if(!pendingPhotoDataUrl){
-    prog.textContent = '❌ Сначала выбери файл фото';
+
+  let url = urlInput || pendingPhotoDataUrl;
+  if(!url){
+    prog.textContent = '❌ Укажи ссылку на фото или выбери файл';
+    prog.style.color = '#ff6b6b';
     return;
   }
 
   cat.photos = cat.photos || [];
-  cat.photos.push({url: pendingPhotoDataUrl, caption});
-  saveData();
+  cat.photos.push({url, caption});
 
-  pendingPhotoDataUrl = null;
+  // Проверка лимита localStorage
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA));
+  } catch (err) {
+    if (err.name === 'QuotaExceededError' || err.code === 22) {
+      cat.photos.pop();
+      prog.textContent = '❌ Хранилище браузера переполнено! Используй ссылки photos/... вместо загрузки файлов.';
+      prog.style.color = '#ff6b6b';
+      return;
+    } else {
+      throw err;
+    }
+  }
+
+  // сброс
+  document.getElementById('photoUrl').value = '';
   document.getElementById('photoCaption').value = '';
   document.getElementById('photoFile').value = '';
+  pendingPhotoDataUrl = null;
 
   prog.textContent = '✅ Фото добавлено в «' + cat.name + '»!';
   prog.style.color = '#3ddc97';
-
   renderPhotoList();
 
   if(currentCatId === catId && document.getElementById('screen-person').classList.contains('active')){
     openPerson(catId);
   }
-
   setTimeout(()=>{ prog.style.color = ''; }, 3000);
 });
 
