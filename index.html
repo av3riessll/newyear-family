@@ -48,7 +48,7 @@
   .modal-box h2{margin-bottom:10px}
   .modal-close{position:absolute;top:18px;right:22px;font-size:1.6rem;color:#fff;background:none;border:none;cursor:pointer;opacity:.7}
   .modal-close:hover{opacity:1}
-  .family-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:25px}
+  .family-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:25px}
   .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:28px 22px;text-align:center;backdrop-filter:blur(10px);transition:transform .35s,box-shadow .35s;cursor:pointer}
   .card:hover{transform:translateY(-8px);box-shadow:0 20px 50px rgba(255,209,102,.25)}
   .card .emoji{font-size:3rem;display:block;margin-bottom:10px}
@@ -56,7 +56,7 @@
   .card p{color:var(--muted);line-height:1.6;font-size:.95rem}
   .person-header{text-align:center;margin-bottom:30px}
   .person-header .emoji{font-size:4rem;display:block;margin-bottom:10px}
-  .person-text{background:rgba(255,255,255,.05);border-left:4px solid var(--gold);border-radius:16px;padding:28px;line-height:1.9;font-size:1.05rem;margin-bottom:30px}
+  .person-text{background:rgba(255,255,255,.05);border-left:4px solid var(--gold);border-radius:16px;padding:28px;line-height:1.9;font-size:1.05rem;margin-bottom:30px;white-space:pre-line}
   .person-text strong{color:var(--gold)}
   .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
   .photo{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:1/1;background:linear-gradient(135deg,#2a2f5e,#1a1f4d);border:3px solid rgba(255,255,255,.15);transition:transform .35s,box-shadow .35s;cursor:pointer}
@@ -80,6 +80,52 @@
   .trad-card .t-emoji{font-size:2.4rem;display:block;margin-bottom:12px}
   .trad-card h3{font-family:'Pacifico',cursive;color:var(--gold);font-size:1.25rem;margin-bottom:10px}
   .trad-card p{color:var(--muted);line-height:1.7;font-size:.95rem}
+
+  /* Письмо Деда Мороза */
+  .letter-wrap{
+    max-width:720px;margin:20px auto;padding:48px 40px;position:relative;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,209,102,.12), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(230,57,70,.12), transparent 40%),
+      linear-gradient(160deg,#fdf6e3,#f5e6c8);
+    color:#2b1e0e;border-radius:8px;
+    box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 0 60px rgba(180,140,80,.2);
+    border:1px solid rgba(160,120,60,.35);
+    transform:rotate(-.4deg);
+    animation:letterIn .8s ease;
+  }
+  @keyframes letterIn{from{opacity:0;transform:translateY(40px) rotate(-2deg)}to{opacity:1;transform:translateY(0) rotate(-.4deg)}}
+  .letter-wrap::before{
+    content:'';position:absolute;inset:14px;border:2px dashed rgba(140,100,40,.45);
+    border-radius:6px;pointer-events:none;
+  }
+  .letter-stamp{
+    position:absolute;top:22px;right:26px;width:64px;height:64px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#e63946,#a4161a);
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:1.9rem;box-shadow:0 6px 18px rgba(164,22,26,.5);
+    transform:rotate(8deg);border:3px solid #fff;
+  }
+  .letter-title{
+    font-family:'Pacifico',cursive;font-size:clamp(1.6rem,4vw,2.4rem);
+    color:#8b1e1e;text-align:center;margin-bottom:8px;
+  }
+  .letter-sub{
+    text-align:center;color:#7a5a2e;font-size:.95rem;margin-bottom:26px;
+    letter-spacing:1px;text-transform:uppercase;
+  }
+  .letter-text{
+    font-family:'Comfortaa',cursive;font-size:1.05rem;line-height:2;
+    color:#3a2a14;white-space:pre-line;
+  }
+  .letter-sign{
+    margin-top:28px;text-align:right;font-family:'Pacifico',cursive;
+    font-size:1.25rem;color:#8b1e1e;
+  }
+  .letter-snow{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:8px}
+  .letter-snow span{position:absolute;color:#fff;opacity:.7;font-size:1.1rem;animation:lsnow linear infinite}
+  @keyframes lsnow{to{transform:translateY(110%) rotate(360deg)}}
+
   .music-btn{position:fixed;bottom:22px;right:22px;z-index:60;width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,var(--gold),#c99700);color:#1a1f4d;font-size:1.5rem;box-shadow:0 8px 25px rgba(255,209,102,.5);transition:transform .3s}
   .music-btn:hover{transform:scale(1.1)}
   .music-btn.playing{animation:pulse 1.2s infinite}
@@ -134,6 +180,7 @@
     .screen{padding:70px 15px 40px}
     .garland span{width:10px;height:10px}
     .music-btn,.admin-btn{width:46px;height:46px;font-size:1.2rem}
+    .letter-wrap{padding:32px 22px}
   }
 </style>
 </head>
@@ -190,6 +237,26 @@
   <div style="text-align:center;margin-top:50px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
     <button class="btn secondary small" onclick="openGiftMenu()">← В главное меню</button>
     <button class="btn small" id="tradFireworks">Салют 🎇</button>
+  </div>
+</div>
+
+<!-- ЭКРАН ПИСЬМА -->
+<div class="screen" id="screen-letter">
+  <div class="top-nav">
+    <button class="btn secondary small" onclick="openGiftMenu()">← В главное меню</button>
+  </div>
+  <h2>Письмо от Деда Мороза ✉️</h2>
+  <div class="letter-wrap" id="letterWrap">
+    <div class="letter-stamp">❄</div>
+    <div class="letter-snow" id="letterSnow"></div>
+    <div class="letter-title" id="letterTitle">С Новым годом!</div>
+    <div class="letter-sub">Из Великого Устюга</div>
+    <div class="letter-text" id="letterText"></div>
+    <div class="letter-sign" id="letterSign">— Твой Дед Мороз 🎅</div>
+  </div>
+  <div style="text-align:center;margin-top:40px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+    <button class="btn secondary small" onclick="openGiftMenu()">← В главное меню</button>
+    <button class="btn small" id="letterFireworks">Салют 🎇</button>
   </div>
 </div>
 
@@ -251,7 +318,7 @@
           <input type="text" id="photoUrl" placeholder="photos/papa3.jpg или https://...">
         </div>
         <div class="field">
-          <label>Или загрузить файл с компьютера (сохранится как base64)</label>
+          <label>Или загрузить файл с компьютера</label>
           <input type="file" id="photoFile" accept="image/*">
         </div>
         <div class="field">
@@ -283,7 +350,11 @@
       <div class="admin-section" id="sec-texts">
         <div class="field"><label>Заголовок на главной</label><input type="text" id="heroTitleInput"></div>
         <div class="field"><label>Подзаголовок на главной</label><input type="text" id="heroSubInput"></div>
-        <button class="btn small" id="saveTextsBtn">Сохранить</button>
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,.15);margin:22px 0">
+        <div class="field"><label>Заголовок письма Деда Мороза</label><input type="text" id="letterTitleInput"></div>
+        <div class="field"><label>Текст письма</label><textarea id="letterTextInput" style="min-height:180px"></textarea></div>
+        <div class="field"><label>Подпись письма</label><input type="text" id="letterSignInput"></div>
+        <button class="btn small" id="saveTextsBtn">Сохранить всё</button>
       </div>
 
       <div class="admin-section" id="sec-data">
@@ -309,6 +380,9 @@
 const DEFAULT_DATA = {
   heroTitle: "С Новым годом, моя семья! 🎄",
   heroSub: "Сайт-подарок, сделанный с любовью 💛",
+  letterTitle: "С Новым годом, дорогие мои!",
+  letterText: "Здравствуйте, мои хорошие!\n\nПишу вам из Великого Устюга. Морозы стоят крепкие, снег пушистый, а в моей мастерской кипит работа — подарки уже упакованы и ждут своего часа.\n\nЯ внимательно следил за вашим годом: за вашими прогулками по вечерней Москве, за поездками в Сочи, за летом у бабушек, за тем, как вы собирались всей семьёй. Вы — замечательные, и я очень рад, что вы есть друг у друга.\n\nВ новом году желаю вам здоровья, тёплых вечеров, новых традиций и побольше моментов, которые хочется вспоминать. Берегите друг друга и улыбайтесь чаще.\n\nС Новым годом!",
+  letterSign: "— Ваш Дед Мороз 🎅",
   categories: [
     {
       id: "mama", name: "Мама", emoji: "👩",
@@ -486,6 +560,19 @@ function renderFamilyGrid(container){
     openTraditions();
   });
   container.appendChild(tradCard);
+
+  const letterCard = document.createElement('div');
+  letterCard.className='card';
+  letterCard.innerHTML = `
+    <span class="emoji">✉️</span>
+    <h3>Письмо от Деда Мороза</h3>
+    <p>Тёплое послание из Великого Устюга для всей семьи — с пожеланиями на новый год.</p>
+  `;
+  letterCard.addEventListener('click',()=>{
+    document.getElementById('giftModal').classList.remove('open');
+    openLetter();
+  });
+  container.appendChild(letterCard);
 }
 
 /* ========== СТРАНИЦА ЧЕЛОВЕКА ========== */
@@ -557,6 +644,28 @@ function openTraditions(){
 }
 window.openTraditions = openTraditions;
 
+/* ========== ПИСЬМО ДЕДА МОРОЗА ========== */
+function openLetter(){
+  document.getElementById('letterTitle').textContent = DATA.letterTitle || 'С Новым годом!';
+  document.getElementById('letterText').textContent = DATA.letterText || '';
+  document.getElementById('letterSign').textContent = DATA.letterSign || '— Дед Мороз 🎅';
+  // снег внутри письма
+  const ls = document.getElementById('letterSnow');
+  ls.innerHTML = '';
+  for(let i=0;i<14;i++){
+    const s = document.createElement('span');
+    s.textContent = ['❄','❅','❆'][Math.floor(Math.random()*3)];
+    s.style.left = Math.random()*100+'%';
+    s.style.top = '-20px';
+    s.style.fontSize = (Math.random()*10+8)+'px';
+    s.style.animationDuration = (Math.random()*6+5)+'s';
+    s.style.animationDelay = Math.random()*5+'s';
+    ls.appendChild(s);
+  }
+  showScreen('screen-letter');
+}
+window.openLetter = openLetter;
+
 /* ========== МОДАЛКА ========== */
 const modal = document.getElementById('giftModal');
 document.getElementById('openGifts').addEventListener('click',()=>{ openGiftMenu(); });
@@ -577,6 +686,9 @@ document.getElementById('personFireworks').addEventListener('click',()=>{
 });
 document.getElementById('tradFireworks').addEventListener('click',()=>{
   confetti({particleCount:150,spread:100,origin:{y:.6}});
+});
+document.getElementById('letterFireworks').addEventListener('click',()=>{
+  confetti({particleCount:180,spread:120,origin:{y:.6}});
 });
 
 /* ========== ЛАЙТБОКС ========== */
@@ -627,11 +739,25 @@ document.addEventListener('keydown', e=>{
   if(e.key === 'ArrowLeft') lbPrev();
 });
 
-/* ========== ВСТРОЕННАЯ МУЗЫКА (длинная, красивая) ========== */
+/* ========== МУЗЫКА: Last Christmas (mp3) + fallback синтез ========== */
+let audioFile = null;
+let audioFileFailed = false;
 let audioCtx = null, musicNodes = [], musicPlaying = false, musicScheduler = null;
+let usingSynth = false;
+
+// Попытка загрузить last_christmas.mp3
+(function tryLoadMp3(){
+  audioFile = new Audio('last_christmas.mp3');
+  audioFile.loop = true;
+  audioFile.preload = 'auto';
+  audioFile.addEventListener('error', ()=>{ audioFileFailed = true; });
+  // Проверка доступности
+  fetch('last_christmas.mp3', {method:'HEAD'})
+    .then(r=>{ if(!r.ok) audioFileFailed = true; })
+    .catch(()=>{ audioFileFailed = true; });
+})();
 
 function noteFreq(n){ return 440 * Math.pow(2, n/12); }
-
 function playTone(freq, start, dur, type='sine', gainVal=0.08, attack=0.02){
   const ctx = audioCtx;
   const osc = ctx.createOscillator();
@@ -647,26 +773,18 @@ function playTone(freq, start, dur, type='sine', gainVal=0.08, attack=0.02){
   osc.stop(start + dur + 0.05);
   musicNodes.push(osc, gain);
 }
-
 function playBell(freq, start, dur=1.2, gainVal=0.06){
   playTone(freq, start, dur, 'sine', gainVal, 0.005);
   playTone(freq*2, start, dur*0.6, 'triangle', gainVal*0.3, 0.005);
 }
-
 function playPad(freq, start, dur, gainVal=0.03){
   playTone(freq, start, dur, 'triangle', gainVal, 0.3);
   playTone(freq*1.5, start, dur, 'sine', gainVal*0.5, 0.3);
 }
-
 const BEAT = 0.55;
-
 const CHORDS = [
-  [57, 60, 64],  // Am
-  [53, 57, 60],  // F
-  [48, 52, 55],  // C
-  [55, 59, 62]   // G
+  [57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]
 ];
-
 const MELODY = [
   [12,1],[9,1],[7,1],[4,1],
   [7,1],[9,1],[12,1],[9,1],
@@ -677,21 +795,17 @@ const MELODY = [
   [4,1],[7,1],[9,1],[12,1],
   [14,2],[12,2]
 ];
-
 function scheduleMusicLoop(){
   if(!audioCtx) return;
   const now = audioCtx.currentTime + 0.1;
   let t = now;
   const cycleStart = t;
-
   const chordDur = 4 * BEAT;
   for(let i=0;i<4;i++){
-    const chord = CHORDS[i];
-    chord.forEach(semi=>{
+    CHORDS[i].forEach(semi=>{
       playPad(noteFreq(semi), cycleStart + i*chordDur, chordDur*1.05, 0.022);
     });
   }
-
   let mt = cycleStart;
   MELODY.forEach(([semi, dur])=>{
     const freq = noteFreq(semi);
@@ -699,22 +813,19 @@ function scheduleMusicLoop(){
     playTone(freq/2, mt, dur*BEAT*1.2, 'sine', 0.02, 0.01);
     mt += dur*BEAT;
   });
-
   const totalLen = Math.max((mt - cycleStart), 16*BEAT) * 1000;
-  musicScheduler = setTimeout(()=>{
-    if(musicPlaying) scheduleMusicLoop();
-  }, totalLen);
+  musicScheduler = setTimeout(()=>{ if(musicPlaying && usingSynth) scheduleMusicLoop(); }, totalLen);
 }
-
-function startMusic(){
+function startSynth(){
   if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if(audioCtx.state === 'suspended') audioCtx.resume();
+  usingSynth = true;
   musicPlaying = true;
   scheduleMusicLoop();
 }
-
-function stopMusic(){
+function stopSynth(){
   musicPlaying = false;
+  usingSynth = false;
   if(musicScheduler){ clearTimeout(musicScheduler); musicScheduler = null; }
   musicNodes.forEach(n=>{ try{ n.stop && n.stop(); n.disconnect && n.disconnect(); }catch(e){} });
   musicNodes = [];
@@ -723,11 +834,30 @@ function stopMusic(){
 const musicBtn = document.getElementById('musicBtn');
 musicBtn.addEventListener('click',()=>{
   if(!musicPlaying){
-    startMusic();
-    musicBtn.textContent = '🔇';
-    musicBtn.classList.add('playing');
-  }else{
-    stopMusic();
+    // пробуем mp3
+    if(!audioFileFailed){
+      audioFile.play().then(()=>{
+        usingSynth = false;
+        musicPlaying = true;
+        musicBtn.textContent = '🔇';
+        musicBtn.classList.add('playing');
+      }).catch(()=>{
+        // не вышло — включаем синтез
+        audioFileFailed = true;
+        startSynth();
+        musicBtn.textContent = '🔇';
+        musicBtn.classList.add('playing');
+      });
+    } else {
+      startSynth();
+      musicBtn.textContent = '🔇';
+      musicBtn.classList.add('playing');
+    }
+  } else {
+    if(!usingSynth && audioFile){
+      audioFile.pause();
+    }
+    stopSynth();
     musicBtn.textContent = '🎵';
     musicBtn.classList.remove('playing');
   }
@@ -812,8 +942,11 @@ function renderAdmin(){
   renderPhotoList();
   renderCatList();
   renderTradList();
-  document.getElementById('heroTitleInput').value = DATA.heroTitle;
-  document.getElementById('heroSubInput').value = DATA.heroSub;
+  document.getElementById('heroTitleInput').value = DATA.heroTitle || '';
+  document.getElementById('heroSubInput').value = DATA.heroSub || '';
+  document.getElementById('letterTitleInput').value = DATA.letterTitle || '';
+  document.getElementById('letterTextInput').value = DATA.letterText || '';
+  document.getElementById('letterSignInput').value = DATA.letterSign || '';
 }
 
 function renderPhotoList(){
@@ -999,6 +1132,9 @@ document.getElementById('addTradBtn').addEventListener('click',()=>{
 document.getElementById('saveTextsBtn').addEventListener('click',()=>{
   DATA.heroTitle = document.getElementById('heroTitleInput').value;
   DATA.heroSub = document.getElementById('heroSubInput').value;
+  DATA.letterTitle = document.getElementById('letterTitleInput').value;
+  DATA.letterText = document.getElementById('letterTextInput').value;
+  DATA.letterSign = document.getElementById('letterSignInput').value;
   saveData();
   renderHero();
   alert('Сохранено');
@@ -1040,6 +1176,7 @@ function renderAll(){
   renderFamilyGrid(document.getElementById('modalFamilyGrid'));
   if(currentCatId && document.getElementById('screen-person').classList.contains('active')) openPerson(currentCatId);
   if(document.getElementById('screen-traditions').classList.contains('active')) openTraditions();
+  if(document.getElementById('screen-letter').classList.contains('active')) openLetter();
 }
 
 /* ========== СТАРТ ========== */
