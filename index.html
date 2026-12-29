@@ -443,9 +443,7 @@ async function tryLoadExternalData(force=false){
     const res = await fetch('data.json?t=' + Date.now());
     if(res.ok){
       const json = await res.json();
-      if(json && json.categories){
-        const localRaw = localStorage.getItem(STORAGE_KEY);
-        if(localRaw && !force) return;
+            if(json && json.categories){
         DATA = json;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA));
         renderAll();
