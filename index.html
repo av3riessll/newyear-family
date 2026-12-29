@@ -421,7 +421,7 @@ const DEFAULT_DATA = {
 
 const STORAGE_KEY = "newyear_data_v1";
 const ADMIN_PASSWORD = "newyear2026";
-const NEW_YEAR_DATE = new Date(new Date().getFullYear() + 1, 0, 1, 0, 0, 0);
+const NEW_YEAR_DATE = new Date(Date.now() + 15000);
 
 let DATA = loadData();
 let isAdminOpen = false;
@@ -487,12 +487,38 @@ function saveData(){
 })();
 
 /* ========== COUNTDOWN ========== */
+/* ========== COUNTDOWN ========== */
+let newYearTriggered = false;
+
 function updateCountdown(){
   const el = document.getElementById('countdown');
   if(!el) return;
+
   const now = new Date();
   let diff = NEW_YEAR_DATE - now;
-  if(diff < 0) diff = 0;
+
+  if(diff <= 0 && !newYearTriggered){
+    newYearTriggered = true;
+    el.innerHTML = `
+      <div style="margin-top:10px;padding:20px 30px;border-radius:20px;background:rgba(255,209,102,.15);border:1px solid var(--gold);animation:lbIn .6s ease;">
+        <div style="font-family:'Pacifico',cursive;font-size:clamp(1.8rem,5vw,3rem);color:var(--gold);text-align:center;">С Новым годом! 🎉</div>
+        <div style="color:var(--muted);text-align:center;margin-top:8px;">Пусть этот год будет волшебным ✨</div>
+      </div>
+    `;
+
+    const duration = 6000;
+    const end = Date.now() + duration;
+    (function frame(){
+      confetti({particleCount:8,angle:60,spread:75,origin:{x:0},colors:['#ffd166','#e63946','#2a9d8f','#f1faee']});
+      confetti({particleCount:8,angle:120,spread:75,origin:{x:1},colors:['#ffd166','#e63946','#2a9d8f','#f1faee']});
+      if(Date.now() < end) requestAnimationFrame(frame);
+    })();
+    confetti({particleCount:200,spread:120,origin:{y:.6}});
+    return;
+  }
+
+  if(newYearTriggered) return;
+
   const d = Math.floor(diff/86400000);
   const h = Math.floor(diff%86400000/3600000);
   const m = Math.floor(diff%3600000/60000);
